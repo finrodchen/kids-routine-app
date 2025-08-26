@@ -516,37 +516,59 @@ function App() {
           </Card>
 
           <div className="tasks-list">
-            {tasks.map(task => (
-              <Card key={task.id} className={`task-item ${task.is_completed ? 'completed' : ''}`}>
-                <CardContent className="task-item-content">
-                  <div className="task-info">
-                    <h3 className={`task-title ${task.is_completed ? 'completed-text' : ''}`}>
-                      {task.title}
-                    </h3>
-                    <div className="task-points">
-                      <Star className="points-icon" />
-                      <span>{task.points} 分</span>
+            {tasks.map(task => {
+              const isCompleted = isTaskCompletedToday(task);
+              const isDaily = task.task_type === 'daily';
+              
+              return (
+                <Card key={task.id} className={`task-item ${isCompleted ? 'completed' : ''} ${isDaily ? 'daily-task' : ''}`}>
+                  <CardContent className="task-item-content">
+                    <div className="task-info">
+                      <div className="task-header">
+                        <h3 className={`task-title ${isCompleted ? 'completed-text' : ''}`}>
+                          {task.title}
+                        </h3>
+                        <div className="task-badges">
+                          {isDaily && (
+                            <Badge variant="outline" className="daily-badge">
+                              <Calendar className="badge-icon" />
+                              每日
+                            </Badge>
+                          )}
+                          <div className="task-points">
+                            <Star className="points-icon" />
+                            <span>{task.points} 分</span>
+                          </div>
+                        </div>
+                      </div>
+                      {isDaily && isCompleted && (
+                        <div className="completion-status">
+                          <CheckCircle className="check-icon" />
+                          <span>今日已完成</span>
+                        </div>
+                      )}
                     </div>
-                  </div>
-                  <div className="task-actions">
-                    <Button
-                      onClick={() => handleToggleTask(task.id, task.is_completed)}
-                      variant={task.is_completed ? 'secondary' : 'default'}
-                      className={task.is_completed ? 'completed-btn' : 'complete-btn'}
-                    >
-                      {task.is_completed ? '已完成' : '完成'}
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      onClick={() => handleDeleteTask(task.id)}
-                    >
-                      <Trash2 className="icon" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                    <div className="task-actions">
+                      <Button
+                        onClick={() => handleToggleTask(task.id, task)}
+                        variant={isCompleted ? 'secondary' : 'default'}
+                        className={isCompleted ? 'completed-btn' : 'complete-btn'}
+                        disabled={isDaily && isCompleted}
+                      >
+                        {isDaily ? (isCompleted ? '今日已完成' : '完成今日') : (isCompleted ? '已完成' : '完成')}
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="icon"
+                        onClick={() => handleDeleteTask(task.id)}
+                      >
+                        <Trash2 className="icon" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
             
             {tasks.length === 0 && (
               <Card className="empty-state">
