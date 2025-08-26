@@ -495,6 +495,18 @@ function App() {
                       max="100"
                     />
                   </div>
+                  <div className="form-group">
+                    <Label htmlFor="taskType">任務類型</Label>
+                    <Select value={taskForm.taskType} onValueChange={(value) => setTaskForm({...taskForm, taskType: value})}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="選擇任務類型" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="once">一次性任務</SelectItem>
+                        <SelectItem value="daily">每日重複</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 <Button type="submit" disabled={loading}>
                   {loading ? '新增中...' : '新增任務'}
