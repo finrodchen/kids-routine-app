@@ -291,6 +291,14 @@ body {
   border-color: rgba(72, 187, 120, 0.3);
 }
 
+.task-item.daily-task {
+  border-left: 4px solid #3b82f6;
+}
+
+.task-item.daily-task.completed {
+  border-left: 4px solid #10b981;
+}
+
 .task-item-content {
   display: flex;
   align-items: center;
@@ -301,7 +309,14 @@ body {
 .task-info {
   flex: 1;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.task-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 1rem;
 }
 
@@ -309,11 +324,33 @@ body {
   font-size: 1.1rem;
   font-weight: 500;
   color: #2d3748;
+  margin: 0;
 }
 
 .task-title.completed-text {
   text-decoration: line-through;
   color: #718096;
+}
+
+.task-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.daily-badge {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #3b82f6;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.badge-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.25rem;
 }
 
 .task-points {
@@ -326,6 +363,20 @@ body {
   border-radius: 14px;
   font-weight: 600;
   font-size: 0.9rem;
+}
+
+.completion-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #10b981;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.check-icon {
+  width: 1rem;
+  height: 1rem;
 }
 
 .task-actions {
@@ -350,6 +401,11 @@ body {
   background: #e2e8f0;
   color: #718096;
   border: none;
+}
+
+.completed-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .icon {
