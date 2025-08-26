@@ -250,22 +250,49 @@ async def update_task(task_id: str, task_update: TaskUpdate, current_parent: Par
     if not child:
         raise HTTPException(status_code=404, detail="無權限操作此任務")
     
-    # Update task completion status
-    update_data = {"is_completed": task_update.is_completed}
-    if task_update.is_completed and not task["is_completed"]:
-        # Task was just completed - add points to child and set completion time
-        update_data["completed_at"] = datetime.now(timezone.utc).isoformat()
-        await db.children.update_one(
-            {"id": task["child_id"]},
-            {"$inc": {"points": task["points"]}}
-        )
-    elif not task_update.is_completed and task["is_completed"]:
-        # Task was uncompleted - remove points from child
-        update_data["completed_at"] = None
-        await db.children.update_one(
-            {"id": task["child_id"]},
-            {"$inc": {"points": -task["points"]}}
-        )
+    today = datetime.now(timezone.utc).date().isoformat()
+    
+    # Handle different task types
+    if task.get("task_type") == "daily":
+        # Daily repeatable task
+        if task_update.is_completed:
+            # Check if already completed today
+            if task.get("last_completed_date") == today:
+                raise HTTPException(status_code=400, detail="今日已完成此任務")
+            
+            # Mark as completed for today and add points
+            update_data = {
+                "last_completed_date": today
+            }
+            await db.children.update_one(
+                {"id": task["child_id"]},
+                {"$inc": {"points": task["points"]}}
+            )
+            message = f"任務完成！+{task['points']} 分"
+        else:
+            # For daily tasks, we don't allow "uncompleting" - they reset daily
+            raise HTTPException(status_code=400, detail="每日任務無法取消完成，明天會自動重置")
+    else:
+        # One-time task (original logic)
+        update_data = {"is_completed": task_update.is_completed}
+        if task_update.is_completed and not task["is_completed"]:
+            # Task was just completed - add points to child and set completion time
+            update_data["completed_at"] = datetime.now(timezone.utc).isoformat()
+            await db.children.update_one(
+                {"id": task["child_id"]},
+                {"$inc": {"points": task["points"]}}
+            )
+            message = f"任務完成！+{task['points']} 分"
+        elif not task_update.is_completed and task["is_completed"]:
+            # Task was uncompleted - remove points from child
+            update_data["completed_at"] = None
+            await db.children.update_one(
+                {"id": task["child_id"]},
+                {"$inc": {"points": -task["points"]}}
+            )
+            message = "任務已取消完成"
+        else:
+            message = "任務狀態未改變"
     
     await db.tasks.update_one({"id": task_id}, {"$set": update_data})
     
@@ -273,8 +300,10 @@ async def update_task(task_id: str, task_update: TaskUpdate, current_parent: Par
     updated_child = await db.children.find_one({"id": task["child_id"]})
     
     return {
-        "message": "任務已更新",
-        "child_points": updated_child["points"]
+        "message": message,
+        "child_points": updated_child["points"],
+        "task_type": task.get("task_type", "once"),
+        "completed_today": task.get("task_type") == "daily" and update_data.get("last_completed_date") == today
     }
 
 @api_router.delete("/tasks/{task_id}")
