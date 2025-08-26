@@ -264,6 +264,25 @@ class ChildrenRoutineAPITester:
         
         return success  # Success means we got the expected 400 error
 
+    def test_uncomplete_task(self, task_id):
+        """Test uncompleting a one-time task"""
+        task_update = {
+            "is_completed": False
+        }
+        
+        success, response = self.run_test(
+            "Uncomplete One-time Task",
+            "PUT",
+            f"tasks/{task_id}",
+            200,
+            data=task_update
+        )
+        
+        if success and 'child_points' in response:
+            print(f"   Child now has {response['child_points']} points")
+            return response
+        return None
+
     def test_delete_task(self, task_id):
         """Test deleting a task"""
         success, response = self.run_test(
