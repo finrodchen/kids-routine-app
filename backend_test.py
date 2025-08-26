@@ -305,6 +305,7 @@ class ChildrenRoutineAPITester:
 
 def main():
     print("🚀 Starting Children's Daily Routine Management API Tests")
+    print("🆕 Including NEW Daily Repeatable Task Feature Tests")
     print("=" * 60)
     
     tester = ChildrenRoutineAPITester()
@@ -336,39 +337,84 @@ def main():
     if len(children) != 2:
         print(f"❌ Expected 2 children, got {len(children)}")
 
-    # Test 7: Create Tasks
-    task1 = tester.test_create_task(child1['id'], "刷牙", 10)
-    task2 = tester.test_create_task(child1['id'], "寫作業", 20)
-    task3 = tester.test_create_task(child2['id'], "整理房間", 15)
+    print("\n🔄 Testing ONE-TIME TASKS (Original Functionality)")
+    print("-" * 50)
+
+    # Test 7: Create One-time Tasks
+    once_task1 = tester.test_create_task(child1['id'], "刷牙", 10, "once")
+    once_task2 = tester.test_create_task(child1['id'], "寫作業", 20, "once")
     
-    if not task1:
-        print("❌ Task creation failed, stopping tests")
+    if not once_task1:
+        print("❌ One-time task creation failed, stopping tests")
         return 1
 
-    # Test 8: Get Child Tasks
-    child1_tasks = tester.test_get_child_tasks(child1['id'])
-    if len(child1_tasks) != 2:
-        print(f"❌ Expected 2 tasks for child1, got {len(child1_tasks)}")
-
-    # Test 9: Complete Task (should add points)
-    complete_result = tester.test_complete_task(task1['id'])
+    # Test 8: Complete One-time Task (should add points)
+    complete_result = tester.test_complete_task(once_task1['id'])
     if complete_result and complete_result['child_points'] != 10:
         print(f"❌ Expected 10 points after completing task, got {complete_result['child_points']}")
 
-    # Test 10: Complete Another Task (should add more points)
-    complete_result2 = tester.test_complete_task(task2['id'])
-    if complete_result2 and complete_result2['child_points'] != 30:
-        print(f"❌ Expected 30 points after completing second task, got {complete_result2['child_points']}")
+    # Test 9: Uncomplete One-time Task (should remove points)
+    uncomplete_result = tester.test_uncomplete_task(once_task1['id'])
+    if uncomplete_result and uncomplete_result['child_points'] != 0:
+        print(f"❌ Expected 0 points after uncompleting task, got {uncomplete_result['child_points']}")
 
-    # Test 11: Uncomplete Task (should remove points)
-    uncomplete_result = tester.test_uncomplete_task(task1['id'])
-    if uncomplete_result and uncomplete_result['child_points'] != 20:
-        print(f"❌ Expected 20 points after uncompleting task, got {uncomplete_result['child_points']}")
+    print("\n🆕 Testing DAILY REPEATABLE TASKS (New Feature)")
+    print("-" * 50)
 
-    # Test 12: Delete Task
-    tester.test_delete_task(task3['id'])
+    # Test 10: Create Daily Tasks
+    daily_task1 = tester.test_create_task(child1['id'], "每日刷牙", 5, "daily")
+    daily_task2 = tester.test_create_task(child1['id'], "每日運動", 10, "daily")
+    daily_task3 = tester.test_create_task(child2['id'], "每日閱讀", 8, "daily")
+    
+    if not daily_task1:
+        print("❌ Daily task creation failed, stopping tests")
+        return 1
 
-    # Test 13: Delete Child (should also delete tasks)
+    # Test 11: Get Child Tasks (should show both types)
+    child1_tasks = tester.test_get_child_tasks(child1['id'])
+    expected_tasks = 4  # 2 once + 2 daily
+    if len(child1_tasks) != expected_tasks:
+        print(f"❌ Expected {expected_tasks} tasks for child1, got {len(child1_tasks)}")
+
+    # Verify task types in response
+    task_types = [task.get('task_type', 'once') for task in child1_tasks]
+    print(f"   Task types found: {task_types}")
+
+    # Test 12: Complete Daily Task (should add points and set completion date)
+    daily_complete_result = tester.test_complete_daily_task(daily_task1['id'])
+    if daily_complete_result:
+        expected_points = uncomplete_result['child_points'] + 5 if uncomplete_result else 5
+        if daily_complete_result['child_points'] != expected_points:
+            print(f"❌ Expected {expected_points} points after completing daily task, got {daily_complete_result['child_points']}")
+
+    # Test 13: Try to Complete Same Daily Task Again (should fail)
+    if not tester.test_complete_daily_task_twice(daily_task1['id']):
+        print("❌ Daily task should not allow completion twice in same day")
+
+    # Test 14: Try to Uncomplete Daily Task (should fail)
+    if not tester.test_uncomplete_daily_task(daily_task1['id']):
+        print("❌ Daily task should not allow uncompleting")
+
+    # Test 15: Complete Another Daily Task
+    daily_complete_result2 = tester.test_complete_daily_task(daily_task2['id'])
+    if daily_complete_result2:
+        expected_points = daily_complete_result['child_points'] + 10
+        if daily_complete_result2['child_points'] != expected_points:
+            print(f"❌ Expected {expected_points} points after completing second daily task, got {daily_complete_result2['child_points']}")
+
+    # Test 16: Complete Daily Task for Different Child
+    daily_complete_result3 = tester.test_complete_daily_task(daily_task3['id'])
+    if daily_complete_result3 and daily_complete_result3['child_points'] != 8:
+        print(f"❌ Expected 8 points for child2 after completing daily task, got {daily_complete_result3['child_points']}")
+
+    print("\n🧹 Testing CLEANUP OPERATIONS")
+    print("-" * 50)
+
+    # Test 17: Delete Tasks
+    tester.test_delete_task(once_task2['id'])
+    tester.test_delete_task(daily_task3['id'])
+
+    # Test 18: Delete Child (should also delete tasks)
     tester.test_delete_child(child2['id'])
 
     # Verify child was deleted
@@ -382,9 +428,15 @@ def main():
     
     if tester.tests_passed == tester.tests_run:
         print("🎉 All tests passed!")
+        print("✅ One-time tasks working correctly")
+        print("✅ Daily repeatable tasks working correctly")
+        print("✅ Task type validation working")
+        print("✅ Daily completion restrictions working")
         return 0
     else:
-        print(f"❌ {tester.tests_run - tester.tests_passed} tests failed")
+        failed_tests = tester.tests_run - tester.tests_passed
+        print(f"❌ {failed_tests} tests failed")
+        print("⚠️  Please check the failed tests above for issues")
         return 1
 
 if __name__ == "__main__":
