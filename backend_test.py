@@ -211,14 +211,14 @@ class ChildrenRoutineAPITester:
             return response
         return None
 
-    def test_uncomplete_task(self, task_id):
-        """Test uncompleting a task"""
+    def test_complete_daily_task(self, task_id):
+        """Test completing a daily task"""
         task_update = {
-            "is_completed": False
+            "is_completed": True
         }
         
         success, response = self.run_test(
-            "Uncomplete Task",
+            "Complete Daily Task",
             "PUT",
             f"tasks/{task_id}",
             200,
@@ -227,8 +227,42 @@ class ChildrenRoutineAPITester:
         
         if success and 'child_points' in response:
             print(f"   Child now has {response['child_points']} points")
+            print(f"   Task type: {response.get('task_type', 'unknown')}")
+            print(f"   Completed today: {response.get('completed_today', False)}")
             return response
         return None
+
+    def test_complete_daily_task_twice(self, task_id):
+        """Test completing a daily task twice (should fail)"""
+        task_update = {
+            "is_completed": True
+        }
+        
+        success, response = self.run_test(
+            "Complete Daily Task Twice (Should Fail)",
+            "PUT",
+            f"tasks/{task_id}",
+            400,  # Should return 400 error
+            data=task_update
+        )
+        
+        return success  # Success means we got the expected 400 error
+
+    def test_uncomplete_daily_task(self, task_id):
+        """Test uncompleting a daily task (should fail)"""
+        task_update = {
+            "is_completed": False
+        }
+        
+        success, response = self.run_test(
+            "Uncomplete Daily Task (Should Fail)",
+            "PUT",
+            f"tasks/{task_id}",
+            400,  # Should return 400 error
+            data=task_update
+        )
+        
+        return success  # Success means we got the expected 400 error
 
     def test_delete_task(self, task_id):
         """Test deleting a task"""
