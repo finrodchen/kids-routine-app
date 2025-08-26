@@ -156,15 +156,16 @@ class ChildrenRoutineAPITester:
             return response
         return []
 
-    def test_create_task(self, child_id, title="刷牙", points=10):
+    def test_create_task(self, child_id, title="刷牙", points=10, task_type="once"):
         """Test creating a task for a child"""
         task_data = {
             "title": title,
-            "points": points
+            "points": points,
+            "task_type": task_type
         }
         
         success, response = self.run_test(
-            f"Create Task ({title})",
+            f"Create Task ({title}) - Type: {task_type}",
             "POST",
             f"children/{child_id}/tasks",
             200,
@@ -173,7 +174,7 @@ class ChildrenRoutineAPITester:
         
         if success and 'id' in response:
             self.created_tasks.append(response)
-            print(f"   Task created with ID: {response['id']}")
+            print(f"   Task created with ID: {response['id']}, Type: {response.get('task_type', 'once')}")
             return response
         return None
 
