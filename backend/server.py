@@ -72,13 +72,16 @@ class Task(BaseModel):
     child_id: str
     title: str
     points: int
+    task_type: str = "once"  # "once" or "daily"
     is_completed: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     completed_at: Optional[datetime] = None
+    last_completed_date: Optional[str] = None  # YYYY-MM-DD format for daily tasks
 
 class TaskCreate(BaseModel):
     title: str
     points: int
+    task_type: str = "once"
 
 class TaskUpdate(BaseModel):
     is_completed: bool
