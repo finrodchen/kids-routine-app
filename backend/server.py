@@ -230,7 +230,8 @@ async def create_task(child_id: str, task_data: TaskCreate, current_parent: Pare
     task = Task(
         child_id=child_id,
         title=task_data.title,
-        points=task_data.points
+        points=task_data.points,
+        task_type=task_data.task_type
     )
     
     task_dict = prepare_for_mongo(task.dict())
