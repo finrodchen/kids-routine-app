@@ -30,7 +30,7 @@ function App() {
   const [childForm, setChildForm] = useState({ name: '', age: '' });
 
   // Task form
-  const [taskForm, setTaskForm] = useState({ title: '', points: '' });
+  const [taskForm, setTaskForm] = useState({ title: '', points: '', taskType: 'once' });
 
   useEffect(() => {
     const token = localStorage.getItem('token');
