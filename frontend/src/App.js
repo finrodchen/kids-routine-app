@@ -172,12 +172,13 @@ function App() {
       const token = localStorage.getItem('token');
       await axios.post(`${API}/children/${selectedChild.id}/tasks`, {
         title: taskForm.title,
-        points: parseInt(taskForm.points)
+        points: parseInt(taskForm.points),
+        task_type: taskForm.taskType
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      setTaskForm({ title: '', points: '' });
+      setTaskForm({ title: '', points: '', taskType: 'once' });
       fetchTasks(selectedChild.id);
       fetchChildren(); // Refresh to get updated points
       toast.success('新增任務成功！');
