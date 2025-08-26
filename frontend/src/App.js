@@ -189,11 +189,15 @@ function App() {
     }
   };
 
-  const handleToggleTask = async (taskId, isCompleted) => {
+  const handleToggleTask = async (taskId, task) => {
     try {
       const token = localStorage.getItem('token');
+      
+      // For daily tasks, always try to complete (never uncomplete)
+      const shouldComplete = task.task_type === 'daily' ? true : !task.is_completed;
+      
       const response = await axios.put(`${API}/tasks/${taskId}`, {
-        is_completed: !isCompleted
+        is_completed: shouldComplete
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -201,14 +205,23 @@ function App() {
       fetchTasks(selectedChild.id);
       fetchChildren(); // Refresh to get updated points
       
-      if (!isCompleted) {
-        toast.success('任務完成！+' + tasks.find(t => t.id === taskId)?.points + ' 分');
-      } else {
-        toast.info('任務已取消完成');
+      if (response.data.message) {
+        if (response.data.message.includes('+')) {
+          toast.success(response.data.message);
+        } else {
+          toast.info(response.data.message);
+        }
       }
     } catch (error) {
       toast.error(error.response?.data?.detail || '更新任務失敗');
     }
+  };
+
+  const isTaskCompletedToday = (task) => {
+    if (task.task_type !== 'daily') return task.is_completed;
+    
+    const today = new Date().toISOString().split('T')[0];
+    return task.last_completed_date === today;
   };
 
   const handleDeleteTask = async (taskId) => {
